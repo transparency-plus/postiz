@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { emailButton } from '@gitroom/nestjs-libraries/services/email.layout';
 import { Provider, User } from '@prisma/client';
 import { CreateOrgUserDto } from '@gitroom/nestjs-libraries/dtos/auth/create.org.user.dto';
 import { LoginUserDto } from '@gitroom/nestjs-libraries/dtos/auth/login.user.dto';
@@ -82,7 +83,7 @@ export class AuthService {
         await this._emailService.sendEmailSync(
           body.email,
           'Activate your account',
-          `Click <a href="${process.env.FRONTEND_URL}/auth/activate/${obj.jwt}">here</a> to activate your account`
+          `Welcome! Confirm your email to finish setting up your account.${emailButton(`${process.env.FRONTEND_URL}/auth/activate/${obj.jwt}`, 'Activate my account')}`
         );
         return obj;
       }
@@ -279,7 +280,7 @@ export class AuthService {
     await this._emailService.sendEmailSync(
       user.email,
       'Reset your password',
-      `You have requested to reset your password. <br />Click <a href="${process.env.FRONTEND_URL}/auth/forgot/${resetValues}">here</a> to reset your password<br />The link will expire in 20 minutes`
+      `We got a request to reset your password. If that was you, choose a new one below. The link expires in 20 minutes.${emailButton(`${process.env.FRONTEND_URL}/auth/forgot/${resetValues}`, 'Reset my password')}<p style="margin:16px 0 0">If you didn\'t ask for this, you can ignore this email. Your password stays the same.</p>`
     );
   }
 
@@ -332,7 +333,7 @@ export class AuthService {
     await this._emailService.sendEmailSync(
       user.email,
       'Activate your account',
-      `Click <a href="${process.env.FRONTEND_URL}/auth/activate/${jwt}">here</a> to activate your account`
+      `Welcome! Confirm your email to finish setting up your account.${emailButton(`${process.env.FRONTEND_URL}/auth/activate/${jwt}`, 'Activate my account')}`
     );
 
     return true;
