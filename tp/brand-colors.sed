@@ -1,6 +1,6 @@
 # Transparency Plus colors: Postiz purple -> burnt orange (#c83803).
-# Re-apply after merging a new Postiz version:
-#   grep -rlE '<hex>' apps/frontend/src libraries/react-shared-libraries/src | xargs sed -i -f tp/brand-colors.sed
+# Re-apply after merging a new Postiz version: bash tp/apply-brand-colors.sh
+# Then look for new purple shades (hue 240-320) the list does not cover yet.
 # Left purple on purpose: #7c65c1 (Farcaster), #635bff (Stripe), #8a3ffc (Facebook 'purple' background option).
 s/#612bd3/#c83803/gI
 s/#612ad5/#c83803/gI
@@ -40,3 +40,4 @@ s/#dacbfb/#f7c4a8/gI
 s/#291259/#3b1a0c/gI
 s/#262373/#3b1a0c/gI
 s/rgba(97, 43, 211/rgba(200, 56, 3/g
+s/%23612bd3/%23c83803/g
