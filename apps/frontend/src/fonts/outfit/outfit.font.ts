@@ -4,5 +4,5 @@ import { Outfit } from 'next/font/google';
 // self-hosted by Next.js at build time
 export const outfit = Outfit({
   subsets: ['latin'],
-  weight: ['500', '800'],
+  weight: ['500', '600', '800'],
 });

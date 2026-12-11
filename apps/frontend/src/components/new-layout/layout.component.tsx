@@ -2,6 +2,7 @@
 
 import React, { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
+import { Wordmark } from '@gitroom/frontend/components/ui/logo-text.component';
 import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
@@ -163,7 +164,12 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             />
                           </svg>
                         </button>
-                        <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0">
+                        <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0 items-center gap-[16px]">
+                          {/* which app this is (our Listmonk shows "newsletters" the same way) */}
+                          <div className="flex items-center gap-[16px] shrink-0 mobile:hidden">
+                            <Wordmark size={20} />
+                            <div className="w-[1px] h-[20px] bg-blockSeparator" />
+                          </div>
                           <Title />
                         </div>
                         <div className="flex gap-[20px] mobile:gap-[14px] mobile:items-center text-textItemBlur">
