@@ -1,0 +1,55 @@
+---
+name: "Build Transparency Plus Image"
+
+# Builds the Transparency Plus version of Postiz for social.transparency.plus
+# on every push to a tp/* branch. The image is tagged with the branch and
+# commit, for example ghcr.io/transparency-plus/postiz:tp-v2.26.1-844387f4,
+# so the server can pin an exact version.
+
+on:
+  push:
+    branches:
+      - 'tp/**'
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-image:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Get Image Tag
+        id: tag
+        run: |
+          BRANCH="${GITHUB_REF_NAME//\//-}"
+          echo "tag=${BRANCH}-${GITHUB_SHA::8}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login to ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Build and Push Image
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          IMAGE: ghcr.io/transparency-plus/postiz:${{ steps.tag.outputs.tag }}
+          SOURCE: https://github.com/${{ github.repository }}
+        run: |
+          docker buildx build --platform linux/amd64 \
+            -f Dockerfile.dev \
+            -t "$IMAGE" \
+            --build-arg NEXT_PUBLIC_VERSION="$TAG" \
+            --label org.opencontainers.image.source="$SOURCE" \
+            --pull \
+            --provenance=false --sbom=false \
+            --push .
+          echo "Pushed $IMAGE" >> "$GITHUB_STEP_SUMMARY"
