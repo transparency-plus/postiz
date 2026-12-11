@@ -15,6 +15,7 @@ import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/o
 import { AddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/add.team.member.dto';
 import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/admin.add.team.member.dto';
 import { ShortlinkPreferenceDto } from '@gitroom/nestjs-libraries/dtos/settings/shortlink-preference.dto';
+import { WorkspaceLogoDto } from '@gitroom/nestjs-libraries/dtos/settings/workspace-logo.dto';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthorizationActions, Sections } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
@@ -87,5 +88,19 @@ export class SettingsController {
       org.id,
       body.shortlink
     );
+  }
+
+  @Get('/logo')
+  async getLogo(@GetOrgFromRequest() org: Organization) {
+    return this._organizationService.getLogo(org.id);
+  }
+
+  @Post('/logo')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  async updateLogo(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: WorkspaceLogoDto
+  ) {
+    return this._organizationService.updateLogo(org.id, body.mediaId);
   }
 }

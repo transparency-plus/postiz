@@ -290,11 +290,12 @@ export class UsersController {
 
   @Get('/organizations')
   async getOrgs(@GetUserFromRequest() user: User) {
-    return (await this._orgService.getOrgsByUserId(user.id))
+    return (await this._orgService.getOrgsWithLogoByUserId(user.id))
       .filter((f) => !f.users[0].disabled)
       .map((p) => ({
         id: p.id,
         name: p.name,
+        logo: p.logo,
         users: p.users,
         subscription: p.subscription,
       }));

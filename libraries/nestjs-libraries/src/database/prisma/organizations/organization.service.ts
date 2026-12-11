@@ -220,4 +220,28 @@ export class OrganizationService {
       shortlink
     );
   }
+
+  getLogo(orgId: string) {
+    return this._organizationRepository.getLogo(orgId);
+  }
+
+  updateLogo(orgId: string, mediaId?: string) {
+    return this._organizationRepository.updateLogo(orgId, mediaId);
+  }
+
+  // an uploaded logo, otherwise the picture of the first channel
+  async getOrgsWithLogoByUserId(userId: string) {
+    const orgs = await this.getOrgsByUserId(userId);
+    const pictures = await this._organizationRepository.getChannelPictures(
+      orgs.filter((p) => !p.logo).map((p) => p.id)
+    );
+
+    return orgs.map((p) => ({
+      ...p,
+      logo:
+        p.logo ||
+        pictures.find((f) => f.organizationId === p.id)?.picture ||
+        null,
+    }));
+  }
 }

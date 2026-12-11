@@ -11,7 +11,9 @@ export class OrganizationRepository {
   constructor(
     private _organization: PrismaRepository<'organization'>,
     private _userOrg: PrismaRepository<'userOrganization'>,
-    private _user: PrismaRepository<'user'>
+    private _user: PrismaRepository<'user'>,
+    private _integration: PrismaRepository<'integration'>,
+    private _media: PrismaRepository<'media'>
   ) {}
 
   createMaxUser(id: string, name: string, saasName: string, email: string) {
@@ -707,6 +709,74 @@ export class OrganizationRepository {
       },
       data: {
         shortlink,
+      },
+    });
+  }
+
+  getLogo(orgId: string) {
+    return this._organization.model.organization.findUnique({
+      where: {
+        id: orgId,
+      },
+      select: {
+        logo: true,
+      },
+    });
+  }
+
+  // the logo is a picture of the organization's media library
+  async updateLogo(orgId: string, mediaId?: string) {
+    const media = mediaId
+      ? await this._media.model.media.findFirst({
+          where: {
+            id: mediaId,
+            organizationId: orgId,
+            type: 'image',
+            deletedAt: null,
+          },
+          select: {
+            path: true,
+          },
+        })
+      : null;
+
+    // a picture that is not in the media library keeps the current logo
+    if (mediaId && !media) {
+      return this.getLogo(orgId);
+    }
+
+    return this._organization.model.organization.update({
+      where: {
+        id: orgId,
+      },
+      data: {
+        logo: media?.path || null,
+      },
+      select: {
+        logo: true,
+      },
+    });
+  }
+
+  // the picture of the first connected channel of each organization
+  getChannelPictures(orgIds: string[]) {
+    return this._integration.model.integration.findMany({
+      where: {
+        organizationId: {
+          in: orgIds,
+        },
+        deletedAt: null,
+        picture: {
+          not: null,
+        },
+      },
+      orderBy: {
+        createdAt: 'asc',
+      },
+      distinct: ['organizationId'],
+      select: {
+        organizationId: true,
+        picture: true,
       },
     });
   }
