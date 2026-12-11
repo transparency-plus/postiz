@@ -1,4 +1,5 @@
 import React from 'react';
+import { outfit } from '@gitroom/frontend/fonts/outfit/outfit.font';
 
 // The Transparency Plus brandmark (same artwork as transparency.plus/icon.svg)
 export const BrandmarkIcon = ({ size = 32 }: { size?: number }) => {
@@ -30,9 +31,18 @@ export const LogoTextComponent = () => {
   return (
     <div className="flex items-center gap-[10px]">
       <BrandmarkIcon size={33} />
-      <div className="text-[22px] leading-none whitespace-nowrap">
-        <span className="text-[#e0541f] font-[500]">Transparency</span>{' '}
-        <span className="font-[800] italic">Plus</span>
+      {/* the wordmark as on transparency.plus: lowercase, "plus" slanted and
+          flush against "transparency". "plus" takes the text color, so it
+          stays readable on the dark theme */}
+      <div
+        className={`${outfit.className} text-[24px] leading-none whitespace-nowrap`}
+      >
+        <span className="text-[#c83803] font-[500] tracking-[-0.01em]">
+          transparency
+        </span>
+        <span className="inline-block font-[800] tracking-[-0.01em] -skew-x-[26deg] ms-[-0.11em]">
+          plus
+        </span>
       </div>
     </div>
   );
