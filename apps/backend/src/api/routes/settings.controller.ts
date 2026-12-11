@@ -18,6 +18,7 @@ import { AdminAddTeamMemberDto } from '@gitroom/nestjs-libraries/dtos/settings/a
 import { UpdateTeamMemberRoleDto } from '@gitroom/nestjs-libraries/dtos/settings/update.team.member.role.dto';
 import { ShortlinkPreferenceDto } from '@gitroom/nestjs-libraries/dtos/settings/shortlink-preference.dto';
 import { WorkspaceLogoDto } from '@gitroom/nestjs-libraries/dtos/settings/workspace-logo.dto';
+import { WorkspaceNewsletterDto } from '@gitroom/nestjs-libraries/dtos/settings/workspace-newsletter.dto';
 import { ApiTags } from '@nestjs/swagger';
 import { AuthorizationActions, Sections } from '@gitroom/backend/services/auth/permissions/permission.exception.class';
 
@@ -121,5 +122,19 @@ export class SettingsController {
     @Body() body: WorkspaceLogoDto
   ) {
     return this._organizationService.updateLogo(org.id, body.mediaId);
+  }
+
+  @Get('/newsletter')
+  async getNewsletterUrl(@GetOrgFromRequest() org: Organization) {
+    return this._organizationService.getNewsletterUrl(org.id);
+  }
+
+  @Post('/newsletter')
+  @CheckPolicies([AuthorizationActions.Create, Sections.ADMIN])
+  async updateNewsletterUrl(
+    @GetOrgFromRequest() org: Organization,
+    @Body() body: WorkspaceNewsletterDto
+  ) {
+    return this._organizationService.updateNewsletterUrl(org.id, body.url);
   }
 }

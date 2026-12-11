@@ -782,6 +782,32 @@ export class OrganizationRepository {
     });
   }
 
+  getNewsletterUrl(orgId: string) {
+    return this._organization.model.organization.findUnique({
+      where: {
+        id: orgId,
+      },
+      select: {
+        newsletterUrl: true,
+      },
+    });
+  }
+
+  // the address of the organization's newsletter app (Listmonk), shown in the menu
+  updateNewsletterUrl(orgId: string, url?: string) {
+    return this._organization.model.organization.update({
+      where: {
+        id: orgId,
+      },
+      data: {
+        newsletterUrl: url?.trim() || null,
+      },
+      select: {
+        newsletterUrl: true,
+      },
+    });
+  }
+
   // the picture of the first connected channel of each organization
   getChannelPictures(orgIds: string[]) {
     return this._integration.model.integration.findMany({

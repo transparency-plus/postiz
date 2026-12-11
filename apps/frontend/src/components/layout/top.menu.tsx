@@ -5,6 +5,7 @@ import { useUser } from '@gitroom/frontend/components/layout/user.context';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 import { MenuItem } from '@gitroom/frontend/components/new-layout/menu-item';
+import { useWorkspaceNewsletter } from '@gitroom/frontend/components/settings/workspace-newsletter.component';
 
 interface MenuItemInterface {
   name: string;
@@ -19,6 +20,7 @@ interface MenuItemInterface {
 export const useMenuItem = () => {
   const { isGeneral, automations } = useVariables();
   const t = useT();
+  const { data: newsletter } = useWorkspaceNewsletter();
 
   const firstMenu = [
     {
@@ -123,6 +125,29 @@ export const useMenuItem = () => {
         </svg>
       ),
       path: '/media',
+    },
+    {
+      // the workspace's newsletter app (Listmonk), set in Settings > Global Settings
+      name: t('newsletters', 'Newsletters'),
+      icon: (
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="22"
+          height="18"
+          viewBox="0 0 22 18"
+          fill="none"
+        >
+          <path
+            d="M1.5 3.5L9.66 9.21C10.32 9.67 10.65 9.9 11 9.99C11.33 10.07 11.67 10.07 12 9.99M1.5 3.5C1.5 2.4 2.4 1.5 3.5 1.5H18.5C19.6 1.5 20.5 2.4 20.5 3.5M1.5 3.5V14.5C1.5 15.6 2.4 16.5 3.5 16.5H18.5C19.6 16.5 20.5 15.6 20.5 14.5V3.5M20.5 3.5L12.34 9.21C12.23 9.29 12.12 9.36 12 9.42"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ),
+      path: newsletter?.newsletterUrl || '',
+      hide: !newsletter?.newsletterUrl,
     },
   ] satisfies MenuItemInterface[] as MenuItemInterface[];
 

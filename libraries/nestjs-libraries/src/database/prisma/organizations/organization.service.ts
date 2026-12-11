@@ -303,6 +303,14 @@ export class OrganizationService {
     return this._organizationRepository.updateLogo(orgId, mediaId);
   }
 
+  getNewsletterUrl(orgId: string) {
+    return this._organizationRepository.getNewsletterUrl(orgId);
+  }
+
+  updateNewsletterUrl(orgId: string, url?: string) {
+    return this._organizationRepository.updateNewsletterUrl(orgId, url);
+  }
+
   // an uploaded logo, otherwise the picture of the first channel
   async getOrgsWithLogoByUserId(userId: string) {
     const orgs = await this.getOrgsByUserId(userId);
