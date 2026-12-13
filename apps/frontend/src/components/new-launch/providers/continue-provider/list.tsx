@@ -1,6 +1,9 @@
 'use client';
 
-import { InstagramContinue } from '@gitroom/frontend/components/new-launch/providers/continue-provider/instagram/instagram.continue';
+import {
+  InstagramContinue,
+  InstagramUnifiedContinue,
+} from '@gitroom/frontend/components/new-launch/providers/continue-provider/instagram/instagram.continue';
 import { FacebookContinue } from '@gitroom/frontend/components/new-launch/providers/continue-provider/facebook/facebook.continue';
 import { LinkedinContinue } from '@gitroom/frontend/components/new-launch/providers/continue-provider/linkedin/linkedin.continue';
 import { GmbContinue } from '@gitroom/frontend/components/new-launch/providers/continue-provider/gmb/gmb.continue';
@@ -9,6 +12,7 @@ import { TumblrContinue } from '@gitroom/frontend/components/new-launch/provider
 
 export const continueProviderList = {
   instagram: InstagramContinue,
+  'instagram-unified': InstagramUnifiedContinue,
   facebook: FacebookContinue,
   'linkedin-page': LinkedinContinue,
   gmb: GmbContinue,

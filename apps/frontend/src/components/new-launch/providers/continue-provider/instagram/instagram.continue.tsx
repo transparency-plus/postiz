@@ -1,6 +1,9 @@
 'use client';
 
-import { withContinueProvider } from '../with-continue-provider';
+import {
+  ContinueProviderConfig,
+  withContinueProvider,
+} from '../with-continue-provider';
 
 interface InstagramItem {
   id: string;
@@ -20,10 +23,10 @@ interface InstagramSelection {
   pageId: string;
 }
 
-export const InstagramContinue = withContinueProvider<
+const instagramContinueConfig: ContinueProviderConfig<
   InstagramItem,
   InstagramSelection
->({
+> = {
   endpoint: 'pages',
   swrKey: 'load-instagram-pages',
   titleKey: 'select_instagram_account',
@@ -74,4 +77,28 @@ export const InstagramContinue = withContinueProvider<
       <div>{item.name}</div>
     </>
   ),
+};
+
+export const InstagramContinue = withContinueProvider<
+  InstagramItem,
+  InstagramSelection
+>(instagramContinueConfig);
+
+// Meta's business login: the accounts come from the business portfolio, no
+// Facebook Page is involved
+export const InstagramUnifiedContinue = withContinueProvider<
+  InstagramItem,
+  InstagramSelection
+>({
+  ...instagramContinueConfig,
+  emptyStateMessages: [
+    {
+      key: 'no_instagram_account_was_shared_in_the_meta_login',
+      text: 'No Instagram account was shared in the Meta login.',
+    },
+    {
+      key: 'please_close_this_dialog_delete_your_integration_and_add_a_new_channel_again',
+      text: 'Please close this dialog, delete your integration and add a new channel again.',
+    },
+  ],
 });
