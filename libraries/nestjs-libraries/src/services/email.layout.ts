@@ -13,10 +13,11 @@ const BRAND = {
   website: 'https://transparency.plus',
   address: '4564 Wolf Rd., Western Springs, IL 60558',
   font: "Outfit, 'Segoe UI', Helvetica, Arial, sans-serif",
-  // The wordmark as a picture, mail clients don't load the Outfit font
+  // The wordmark as a picture, mail clients don't load the Outfit font. It
+  // sits in the top folder, which the sign-in check skips
   wordmark: `${
     process.env.FRONTEND_URL || 'https://social.transparency.plus'
-  }/email/transparency-plus-wordmark.png`,
+  }/transparency-plus-email-wordmark.png`,
 };
 
 // Upstream subjects start with "[Postiz]", the sender name already says who
