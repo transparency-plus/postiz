@@ -13,7 +13,16 @@ const BRAND = {
   website: 'https://transparency.plus',
   address: '4564 Wolf Rd., Western Springs, IL 60558',
   font: "Outfit, 'Segoe UI', Helvetica, Arial, sans-serif",
+  // The wordmark as a picture, mail clients don't load the Outfit font
+  wordmark: `${
+    process.env.FRONTEND_URL || 'https://social.transparency.plus'
+  }/email/transparency-plus-wordmark.png`,
 };
+
+// Upstream subjects start with "[Postiz]", the sender name already says who
+// it is from
+export const brandedSubject = (subject: string) =>
+  subject.replace(/^\s*\[Postiz\]\s*/i, '');
 
 export const escapeHtml = (s: string) =>
   String(s)
@@ -68,8 +77,8 @@ export const brandedEmail = (opts: {
         <tr><td style="height:8px;line-height:8px;font-size:0;background:${BRAND.orange}">&nbsp;</td></tr>
         <tr>
           <td style="padding:28px 36px 8px">
-            <a href="${BRAND.website}" target="_blank" style="text-decoration:none;font-family:${BRAND.font};font-size:26px;line-height:1">
-              <span style="color:${BRAND.orange};font-weight:500">Transparency</span><span style="color:${BRAND.charcoal};font-weight:800;font-style:italic">&nbsp;Plus</span>
+            <a href="${BRAND.website}" target="_blank" style="text-decoration:none">
+              <img src="${BRAND.wordmark}" width="260" height="32" alt="${BRAND.name}" style="display:block;width:260px;height:32px;border:0;outline:none" />
             </a>
           </td>
         </tr>

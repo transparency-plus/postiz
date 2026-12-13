@@ -7,7 +7,10 @@ import { SesProvider } from '@gitroom/nestjs-libraries/emails/ses.provider';
 import { TemporalService } from 'nestjs-temporal-core';
 import { timer } from '@gitroom/helpers/utils/timer';
 import { randomUUID } from 'crypto';
-import { brandedEmail } from '@gitroom/nestjs-libraries/services/email.layout';
+import {
+  brandedEmail,
+  brandedSubject,
+} from '@gitroom/nestjs-libraries/services/email.layout';
 
 @Injectable()
 export class EmailService {
@@ -83,6 +86,7 @@ export class EmailService {
       ? { 'List-Unsubscribe': `<${settingsUrl}>` }
       : undefined;
 
+    subject = brandedSubject(subject);
     const modifiedHtml = brandedEmail({ subject, html, settingsUrl });
 
     let lastErr: unknown;
