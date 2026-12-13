@@ -1,8 +1,74 @@
 import {
-  IsBoolean, ValidateIf, IsIn, IsString, MaxLength, IsOptional, IsDefined, IsNumber, Min, Max, ValidateNested
+  IsBoolean, ValidateIf, IsIn, IsString, MaxLength, IsOptional, IsDefined, IsNumber, Min, Max, ValidateNested,
+  registerDecorator, ValidationArguments, ValidationOptions, ValidatorConstraint, ValidatorConstraintInterface
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { JSONSchema } from 'class-validator-jsonschema';
+
+// TikTok's content sharing guidelines for commercial content disclosure. Both
+// only apply to a DIRECT_POST: on UPLOAD the user finishes the post in TikTok.
+// With disclose=false the brand toggles are not sent (see the providers).
+@ValidatorConstraint({ name: 'IsTikTokDisclosureChosen', async: false })
+export class IsTikTokDisclosureChosenConstraint
+  implements ValidatorConstraintInterface
+{
+  validate(value: unknown, args: ValidationArguments): boolean {
+    const o = args.object as TikTokDto;
+    if (value !== true || o.content_posting_method === 'UPLOAD') {
+      return true;
+    }
+    return !!o.brand_organic_toggle || !!o.brand_content_toggle;
+  }
+
+  defaultMessage(): string {
+    return 'You need to indicate if your content promotes yourself, a third party, or both.';
+  }
+}
+
+export function IsTikTokDisclosureChosen(validationOptions?: ValidationOptions) {
+  return function (object: object, propertyName: string) {
+    registerDecorator({
+      target: object.constructor,
+      propertyName,
+      options: validationOptions,
+      validator: IsTikTokDisclosureChosenConstraint,
+    });
+  };
+}
+
+@ValidatorConstraint({ name: 'IsTikTokBrandedContentVisible', async: false })
+export class IsTikTokBrandedContentVisibleConstraint
+  implements ValidatorConstraintInterface
+{
+  validate(value: unknown, args: ValidationArguments): boolean {
+    const o = args.object as TikTokDto;
+    if (
+      value !== true ||
+      o.disclose === false ||
+      o.content_posting_method === 'UPLOAD'
+    ) {
+      return true;
+    }
+    return o.privacy_level !== 'SELF_ONLY';
+  }
+
+  defaultMessage(): string {
+    return 'Branded content visibility cannot be set to private.';
+  }
+}
+
+export function IsTikTokBrandedContentVisible(
+  validationOptions?: ValidationOptions
+) {
+  return function (object: object, propertyName: string) {
+    registerDecorator({
+      target: object.constructor,
+      propertyName,
+      options: validationOptions,
+      validator: IsTikTokBrandedContentVisibleConstraint,
+    });
+  };
+}
 
 export class TikTokMusic {
   @IsDefined()
@@ -77,6 +143,9 @@ export class TikTokDto {
   })
   title: string;
 
+  // The dashboard leaves this empty until the user picks one (TikTok's
+  // guidelines), and hides it on UPLOAD, where TikTok ignores it.
+  @ValidateIf((o) => o.content_posting_method !== 'UPLOAD')
   @IsIn([
     'PUBLIC_TO_EVERYONE',
     'MUTUAL_FOLLOW_FRIENDS',
@@ -86,7 +155,7 @@ export class TikTokDto {
   @IsString()
   @JSONSchema({
     description:
-      'Applied only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD.',
+      'Required when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD.',
   })
   privacy_level:
     | 'PUBLIC_TO_EVERYONE'
@@ -125,9 +194,10 @@ export class TikTokDto {
   autoAddMusic: 'yes' | 'no';
 
   @IsBoolean()
+  @IsTikTokBrandedContentVisible()
   @JSONSchema({
     description:
-      'Applied only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD.',
+      'Applied only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD. Branded content cannot use privacy_level SELF_ONLY.',
   })
   brand_content_toggle: boolean;
 
@@ -145,6 +215,15 @@ export class TikTokDto {
       'Applied only when content_posting_method=DIRECT_POST. Ignored by TikTok on UPLOAD.',
   })
   brand_organic_toggle: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  @IsTikTokDisclosureChosen()
+  @JSONSchema({
+    description:
+      'Turns on commercial content disclosure. When true, brand_organic_toggle and/or brand_content_toggle must be true. Applied only when content_posting_method=DIRECT_POST.',
+  })
+  disclose?: boolean;
 
   @Type(() => TikTokMusic)
   @ValidateNested()

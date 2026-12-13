@@ -30,6 +30,36 @@ export default async function AuthLayout({
             <LogoTextComponent />
             <div className="flex">{children}</div>
           </div>
+          {/* AGPL: modified versions must offer their source code */}
+          <div className="w-full max-w-[440px] mx-auto pt-[24px] flex flex-wrap gap-x-[16px] gap-y-[4px] text-[13px] text-textItemBlur">
+            <a
+              href="https://transparency.plus/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Privacy Policy
+            </a>
+            <a
+              href="https://transparency.plus/terms"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Terms of Service
+            </a>
+            <span>
+              Open source (AGPL-3.0):{' '}
+              <a
+                href="https://github.com/transparency-plus/postiz"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline"
+              >
+                Source code
+              </a>
+            </span>
+          </div>
         </div>
         <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center gap-[24px]">
           <BrandmarkIcon size={96} />
@@ -42,18 +72,6 @@ export default async function AuthLayout({
             <span className="text-[#e0541f] font-[600]">Transparency Plus</span>{' '}
             &middot; Marketing, websites, apps and AI agents for small
             businesses
-          </div>
-          {/* AGPL: modified versions must offer their source code */}
-          <div className="text-[13px] text-textItemBlur mt-auto pb-[12px]">
-            Powered by Postiz, open source.{' '}
-            <a
-              href="https://github.com/transparency-plus/postiz"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-            >
-              Source code
-            </a>
           </div>
         </div>
       </div>

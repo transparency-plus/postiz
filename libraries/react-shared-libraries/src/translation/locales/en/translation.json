@@ -221,7 +221,7 @@
   "tiktok_video_features": "Video features",
   "your_video_will_be_labeled_promotional": "Your video will be labeled \"Promotional Content\".",
   "this_cannot_be_changed_once_posted": "This cannot be changed once your video is posted.",
-  "turn_on_to_disclose_video_promotes": "Turn on to disclose that this video promotes goods or services in exchange for something of value. You video could promote yourself, a third party, or both.",
+  "turn_on_to_disclose_video_promotes": "Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.",
   "you_are_promoting_yourself": "You are promoting yourself or your own brand.",
   "this_video_will_be_classified_brand_organic": "This video will be classified as Brand Organic.",
   "you_are_promoting_another_brand": "You are promoting another brand or a third party.",
@@ -1150,5 +1150,15 @@
   "stop": "Stop",
   "tiktok_music_library_only": "Only trending tracks from TikTok's commercial music library can be attached here. Other TikTok sounds are not available.",
   "tiktok_music_preview_unavailable": "Preview unavailable",
-  "instagram_audio_preview_unavailable": "Preview unavailable"
+  "instagram_audio_preview_unavailable": "Preview unavailable",
+  "tiktok_restriction_upload_video_caption": "TikTok restriction: For upload-only video, TikTok does not accept a title or message. The caption will be empty, and you can add it inside the TikTok app before publishing.",
+  "tiktok_posting_to": "Posting to TikTok account",
+  "tiktok_max_video_duration": "This account can post videos up to {{seconds}} seconds long.",
+  "tiktok_branded_content_not_private": "Branded content visibility cannot be set to private.",
+  "tiktok_interactions_off_in_app": "Greyed out options are turned off in this account's TikTok privacy settings.",
+  "your_video_will_be_labeled_paid_partnership": "Your video will be labeled \"Paid partnership\".",
+  "your_video_will_be_labeled_promotional_content": "Your video will be labeled \"Promotional content\".",
+  "tiktok_disclosure_choose_one": "You need to indicate if your content promotes yourself, a third party, or both.",
+  "tiktok_processing_notice": "After publishing, it can take a few minutes for the post to be processed and show on the TikTok profile.",
+  "tiktok_creator_info_failed": "Couldn't load this TikTok account's posting options. Try again later, or reconnect the channel if this keeps happening."
 }
