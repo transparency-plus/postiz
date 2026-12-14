@@ -195,9 +195,8 @@ export class UsersService {
   // did: review platforms don't allow asking only the customers who are happy
   private reviewAskSettings() {
     return {
-      url: process.env.STRIPE_PUBLISHABLE_KEY
-        ? 'https://www.trustpilot.com/evaluate/postiz.com'
-        : '',
+      // Postiz's own Trustpilot page isn't ours: no review request
+      url: '',
       platform: 'Trustpilot',
       firstDays: 30,
       intervalDays: 30,

@@ -266,7 +266,7 @@ export function RegisterAfter({
                 )}
                 &nbsp;
                 <a
-                  href={`https://postiz.com/terms`}
+                  href={`https://transparency.plus/terms.html`}
                   className="underline hover:font-bold"
                   rel="nofollow"
                 >
@@ -275,7 +275,7 @@ export function RegisterAfter({
                 &nbsp;
                 {t('and', 'and')}&nbsp;
                 <a
-                  href={`https://postiz.com/privacy`}
+                  href={`https://transparency.plus/privacy.html`}
                   rel="nofollow"
                   className="underline hover:font-bold"
                 >
