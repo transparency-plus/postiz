@@ -1,6 +1,7 @@
 import {
   AuthProvider,
   AuthProviderAbstract,
+  ProviderUser,
 } from '@gitroom/backend/services/auth/providers.interface';
 
 @AuthProvider({ provider: 'GENERIC' })
@@ -75,7 +76,7 @@ export class OauthProvider extends AuthProviderAbstract {
     return access_token;
   }
 
-  async getUser(access_token: string): Promise<{ email: string; id: string }> {
+  async getUser(access_token: string): Promise<ProviderUser> {
     const { userInfoUrl } = this.getConfig();
     const response = await fetch(`${userInfoUrl}`, {
       headers: {
@@ -89,7 +90,24 @@ export class OauthProvider extends AuthProviderAbstract {
       throw new Error(`User info request failed: ${error}`);
     }
 
-    const { email, sub: id } = await response.json();
-    return { email, id };
+    const { email, sub: id, tp_access } = await response.json();
+
+    // The Transparency Plus login hub (accounts.transparency.plus) also lists
+    // the clients this person may use here, each with its Postiz workspace and
+    // role. Other sign-in servers don't send it and work as before.
+    if (!Array.isArray(tp_access)) {
+      return { email, id };
+    }
+
+    return {
+      email,
+      id,
+      workspaces: tp_access
+        .filter((a) => typeof a?.link?.workspace === 'string')
+        .map((a) => ({
+          id: a.link.workspace,
+          role: a.role === 'admin' ? ('ADMIN' as const) : ('USER' as const),
+        })),
+    };
   }
 }

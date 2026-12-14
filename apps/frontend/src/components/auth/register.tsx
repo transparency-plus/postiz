@@ -49,21 +49,30 @@ export function Register() {
   const [code, setCode] = useState(getQuery?.get('code') || '');
   const [state] = useState(getQuery?.get('state') || '');
   const [show, setShow] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const t = useT();
   useEffect(() => {
     if (provider && code) {
       load();
     }
   }, []);
   const load = useCallback(async () => {
-    const { token } = await (
-      await fetch(`/auth/oauth/${provider?.toUpperCase() || 'LOCAL'}/exists`, {
+    const response = await fetch(
+      `/auth/oauth/${provider?.toUpperCase() || 'LOCAL'}/exists`,
+      {
         method: 'POST',
         body: JSON.stringify({
           code,
           state,
         }),
-      })
-    ).json();
+      }
+    );
+    // without this the page would keep loading forever
+    if (!response.ok) {
+      setFailed(true);
+      return;
+    }
+    const { token } = await response.json();
     if (token) {
       setCode(token);
       setShow(true);
@@ -71,6 +80,24 @@ export function Register() {
   }, [provider, code]);
   if (!code && !provider) {
     return <RegisterAfter token="" provider="LOCAL" />;
+  }
+  if (failed) {
+    return (
+      <div className="flex flex-col gap-[16px]">
+        <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start">
+          {t('sign_in_failed', 'We couldn’t sign you in')}
+        </h1>
+        <div className="text-[14px]">
+          {t(
+            'sign_in_failed_description',
+            'Your account has no workspace here yet, or the sign-in link expired. Try again, and if it keeps happening, ask whoever gave you access.'
+          )}
+        </div>
+        <Link href="/auth/login" className="underline">
+          {t('try_again', 'Try again')}
+        </Link>
+      </div>
+    );
   }
   if (!show) {
     return <LoadingComponent />;

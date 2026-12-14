@@ -690,6 +690,58 @@ export class OrganizationRepository {
     });
   }
 
+  // The workspaces a single sign-on server gives this person: its memberships
+  // are added, changed or removed to match, memberships made in Postiz itself
+  // (owners, team invites) stay as they are.
+  async syncSsoWorkspaces(
+    userId: string,
+    workspaces: { id: string; role: 'USER' | 'ADMIN' }[]
+  ) {
+    const existing = await this._userOrg.model.userOrganization.findMany({
+      where: { userId },
+      select: { organizationId: true, role: true, sso: true },
+    });
+    const orgs = await this._organization.model.organization.findMany({
+      where: { id: { in: workspaces.map((w) => w.id) }, deletedAt: null },
+      select: { id: true },
+    });
+    const keep = workspaces.filter((w) => orgs.some((o) => o.id === w.id));
+
+    // skipDuplicates: two sign-ins at once (two tabs) add them only once
+    await this._userOrg.model.userOrganization.createMany({
+      data: keep
+        .filter((w) => !existing.some((e) => e.organizationId === w.id))
+        .map((w) => ({
+          userId,
+          organizationId: w.id,
+          role: w.role,
+          sso: true,
+        })),
+      skipDuplicates: true,
+    });
+
+    // only the role follows: a member disabled in Postiz (by an admin, or
+    // for the plan's seats) stays disabled
+    for (const { id, role } of keep) {
+      const member = existing.find((e) => e.organizationId === id);
+      if (member?.sso && member.role !== role) {
+        await this._userOrg.model.userOrganization.update({
+          where: { userId_organizationId: { userId, organizationId: id } },
+          data: { role },
+          select: { id: true },
+        });
+      }
+    }
+
+    await this._userOrg.model.userOrganization.deleteMany({
+      where: {
+        userId,
+        sso: true,
+        organizationId: { notIn: keep.map((w) => w.id) },
+      },
+    });
+  }
+
   async deleteTeamMember(orgId: string, userId: string) {
     return this._userOrg.model.userOrganization.delete({
       where: {

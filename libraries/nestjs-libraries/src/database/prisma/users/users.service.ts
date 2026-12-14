@@ -48,6 +48,10 @@ export class UsersService {
     return this._usersRepository.getUserByProvider(providerId, provider);
   }
 
+  createProviderUser(email: string, providerId: string, provider: Provider) {
+    return this._usersRepository.createProviderUser(email, providerId, provider);
+  }
+
   async switchUser(
     currentUserId: string,
     targetUserId: string,

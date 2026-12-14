@@ -52,6 +52,13 @@ export class OrganizationService {
     return this._organizationRepository.getOrgById(id);
   }
 
+  syncSsoWorkspaces(
+    userId: string,
+    workspaces: { id: string; role: 'USER' | 'ADMIN' }[]
+  ) {
+    return this._organizationRepository.syncSsoWorkspaces(userId, workspaces);
+  }
+
   getOrgByIdWithSubscription(id: string) {
     return this._organizationRepository.getOrgByIdWithSubscription(id);
   }

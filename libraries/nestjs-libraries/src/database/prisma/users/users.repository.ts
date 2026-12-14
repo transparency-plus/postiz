@@ -177,6 +177,21 @@ export class UsersRepository {
     });
   }
 
+  // someone whose workspaces come from the single sign-on server: no
+  // workspace of their own is made
+  createProviderUser(email: string, providerId: string, provider: Provider) {
+    return this._user.model.user.create({
+      data: {
+        email,
+        providerName: provider,
+        providerId,
+        password: '',
+        activated: true,
+        timezone: 0,
+      },
+    });
+  }
+
   getUserByProvider(providerId: string, provider: Provider) {
     return this._user.model.user.findFirst({
       where: {

@@ -7,6 +7,7 @@ import { UsersService } from '@gitroom/nestjs-libraries/database/prisma/users/us
 import { OrganizationService } from '@gitroom/nestjs-libraries/database/prisma/organizations/organization.service';
 import { AuthService as AuthChecker } from '@gitroom/helpers/auth/auth.service';
 import { AuthProviderManager } from '@gitroom/backend/services/auth/providers/providers.manager';
+import { ProviderUser } from '@gitroom/backend/services/auth/providers.interface';
 import dayjs from 'dayjs';
 import { ForgotReturnPasswordDto } from '@gitroom/nestjs-libraries/dtos/auth/forgot-return.password.dto';
 import { EmailService } from '@gitroom/nestjs-libraries/services/email.service';
@@ -426,6 +427,18 @@ export class AuthService {
     if (!user) {
       throw new Error('Invalid user');
     }
+
+    // the sign-in server decides the workspaces: no sign-up step, no
+    // workspace of their own
+    if (user.workspaces) {
+      return {
+        jwt: await this.jwt(
+          await this.signInWithWorkspaces(provider as Provider, user)
+        ),
+        addedOrg: false,
+      };
+    }
+
     const checkExists = await this._userService.getUserByProvider(
       user.id,
       provider as Provider
@@ -447,6 +460,66 @@ export class AuthService {
     }
 
     return { token: await this.storeProviderToken(provider, token) };
+  }
+
+  // Signs in someone whose workspaces come from the sign-in server: the
+  // account they already have with this email (or a new one, without a
+  // workspace of its own), with their workspaces brought in line.
+  private async signInWithWorkspaces(
+    provider: Provider,
+    providerUser: ProviderUser
+  ) {
+    const email = providerUser.email?.toLowerCase();
+    if (!email) {
+      throw new Error('Invalid user');
+    }
+
+    // a password account with this email is theirs only once it was
+    // activated: anyone can start one with someone else's email, and its
+    // password would still work
+    const local = await this._userService.getUserByEmail(email);
+    const user =
+      (await this._userService.getUserByProvider(providerUser.id, provider)) ||
+      (local?.activated ? local : null) ||
+      (await this.createProviderUser(email, providerUser.id, provider));
+
+    await this._organizationService.syncSsoWorkspaces(
+      user.id,
+      providerUser.workspaces || []
+    );
+
+    const workspaces = (
+      await this._organizationService.getOrgsByUserId(user.id)
+    ).filter((f) => !f.users[0].disabled);
+    if (!workspaces.length) {
+      throw new Error('No workspace');
+    }
+
+    return user;
+  }
+
+  // two sign-ins at once (two tabs) may both try to make the account
+  private async createProviderUser(
+    email: string,
+    providerId: string,
+    provider: Provider
+  ) {
+    try {
+      return await this._userService.createProviderUser(
+        email,
+        providerId,
+        provider
+      );
+    } catch (err) {
+      const made = await this._userService.getUserByProvider(
+        providerId,
+        provider
+      );
+      if (!made) {
+        throw err;
+      }
+      return made;
+    }
   }
 
   private async jwt(user: User) {

@@ -5,11 +5,19 @@ export abstract class AuthProviderAbstract {
   abstract getToken(code: string, redirectUri?: string): Promise<string>;
   abstract getUser(
     providerToken: string
-  ): Promise<{ email: string; id: string }> | false;
+  ): Promise<ProviderUser> | false;
   async postRegistration(
     providerToken: string,
     orgId: string
   ): Promise<void> {}
+}
+
+export interface ProviderUser {
+  email: string;
+  id: string;
+  // set when the sign-in server decides which workspaces the person may use
+  // (then nobody gets a new workspace of their own at first sign-in)
+  workspaces?: { id: string; role: 'USER' | 'ADMIN' }[];
 }
 
 export interface AuthProviderParams {

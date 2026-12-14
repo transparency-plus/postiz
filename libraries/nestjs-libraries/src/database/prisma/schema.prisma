@@ -158,6 +158,9 @@ model UserOrganization {
   organizationId String
   disabled       Boolean      @default(false)
   role           Role         @default(USER)
+  // added by the single sign-on server (POSTIZ_OAUTH_*, which says which workspaces a person may use): it
+  // follows that server at every sign-in. Memberships made in Postiz itself (owners, invites) are never touched.
+  sso            Boolean      @default(false)
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   organization   Organization @relation(fields: [organizationId], references: [id])
