@@ -100,7 +100,7 @@ export const OAuthSelfHosted: FC<{
       <div className="flex flex-col gap-[4px]">
         <div className="text-[16px] font-semibold">Use self-hosted</div>
         <div className="text-[14px] text-gray-400">
-          {appName} will work with your own Postiz instance. Postiz Cloud
+          {appName} will work with your own self-hosted server. Transparency Plus Social
           relays its requests, and your API key is stored encrypted.
         </div>
       </div>
@@ -114,7 +114,7 @@ export const OAuthSelfHosted: FC<{
         removeError={true}
         value={instanceUrl}
         onChange={(e) => setInstanceUrl(e.target.value)}
-        placeholder="https://postiz.example.com"
+        placeholder="https://social.example.com"
         inputMode="url"
         autoComplete="off"
         spellCheck={false}
