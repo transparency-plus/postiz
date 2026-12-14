@@ -30,7 +30,7 @@ export default async function AuthLayout({
             <LogoTextComponent />
             <div className="flex">{children}</div>
           </div>
-          {/* AGPL: modified versions must offer their source code */}
+          {/* AGPL: modified versions must offer their source code (the Open Source page links to it) */}
           <div className="w-full max-w-[440px] mx-auto pt-[24px] flex flex-wrap gap-x-[16px] gap-y-[4px] text-[13px] text-textItemBlur">
             <a
               href="https://transparency.plus/privacy"
@@ -48,17 +48,14 @@ export default async function AuthLayout({
             >
               Terms of Service
             </a>
-            <span>
-              Open source (AGPL-3.0):{' '}
-              <a
-                href="https://github.com/transparency-plus/postiz"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline"
-              >
-                Source code
-              </a>
-            </span>
+            <a
+              href="https://transparency.plus/open-source"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline"
+            >
+              Open Source
+            </a>
           </div>
         </div>
         <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center gap-[24px]">
