@@ -326,7 +326,7 @@ const TikTokSettings: FC<{
               )
             : t(
                 'this_feature_available_only_for_photos',
-                'This feature available only for photos, it will add a default music that\n        you can change later.'
+                'This feature is available only for photos. It adds default music that you can change later.'
               )}
         </div>
         {isBusiness && (
