@@ -45,6 +45,13 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             strategy="afterInteractive"
           />
         )}
+        {/* our portal switcher: the logo opens a menu of the person's Transparency Plus portals */}
+        {!!process.env.TP_ACCOUNTS_URL && (
+          <Script
+            src={`${process.env.TP_ACCOUNTS_URL.replace(/\/$/, '')}/static/switcher.js`}
+            strategy="afterInteractive"
+          />
+        )}
       </head>
       <ChangeDirClient />
       <body

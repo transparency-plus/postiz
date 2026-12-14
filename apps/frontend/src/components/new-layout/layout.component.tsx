@@ -167,7 +167,9 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                         <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0 items-center gap-[16px]">
                           {/* which app this is (our Listmonk shows "newsletters" the same way) */}
                           <div className="flex items-center gap-[16px] shrink-0 mobile:hidden">
-                            <Wordmark size={20} />
+                            <div data-tp-switcher="social" className="flex items-center">
+                              <Wordmark size={20} />
+                            </div>
                             <div className="w-[1px] h-[20px] bg-blockSeparator" />
                           </div>
                           <Title />
