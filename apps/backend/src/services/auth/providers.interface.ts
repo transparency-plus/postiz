@@ -18,6 +18,8 @@ export interface ProviderUser {
   // set when the sign-in server decides which workspaces the person may use
   // (then nobody gets a new workspace of their own at first sign-in)
   workspaces?: { id: string; role: 'USER' | 'ADMIN' }[];
+  // the sign-in server has checked the person owns this email
+  emailVerified?: boolean;
 }
 
 export interface AuthProviderParams {

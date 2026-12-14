@@ -90,7 +90,12 @@ export class OauthProvider extends AuthProviderAbstract {
       throw new Error(`User info request failed: ${error}`);
     }
 
-    const { email, sub: id, tp_access } = await response.json();
+    const {
+      email,
+      sub: id,
+      tp_access,
+      email_verified,
+    } = await response.json();
 
     // The Transparency Plus login hub (accounts.transparency.plus) also lists
     // the clients this person may use here, each with its Postiz workspace and
@@ -102,6 +107,7 @@ export class OauthProvider extends AuthProviderAbstract {
     return {
       email,
       id,
+      emailVerified: email_verified === true,
       workspaces: tp_access
         .filter((a) => typeof a?.link?.workspace === 'string')
         .map((a) => ({

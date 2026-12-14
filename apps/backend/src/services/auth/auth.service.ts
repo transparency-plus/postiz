@@ -474,13 +474,16 @@ export class AuthService {
       throw new Error('Invalid user');
     }
 
-    // a password account with this email is theirs only once it was
-    // activated: anyone can start one with someone else's email, and its
-    // password would still work
+    // a password account with this email is theirs only when the sign-in
+    // server checked the email and the account was activated (anyone can
+    // start one with someone else's email, and its password would still
+    // work); platform admins are never matched by email
     const local = await this._userService.getUserByEmail(email);
+    const linkable =
+      providerUser.emailVerified && local?.activated && !local.isSuperAdmin;
     const user =
       (await this._userService.getUserByProvider(providerUser.id, provider)) ||
-      (local?.activated ? local : null) ||
+      (linkable ? local : null) ||
       (await this.createProviderUser(email, providerUser.id, provider));
 
     await this._organizationService.syncSsoWorkspaces(
