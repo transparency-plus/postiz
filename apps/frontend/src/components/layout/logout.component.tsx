@@ -8,7 +8,7 @@ import { setCookie } from '@gitroom/frontend/components/layout/layout.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
 export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
   const fetch = useFetch();
-  const { isGeneral, isSecured } = useVariables();
+  const { isGeneral, isSecured, genericOauth } = useVariables();
   const t = useT();
 
   const logout = useCallback(async () => {
@@ -34,9 +34,22 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
       } catch {
         /* private mode */
       }
-      window.location.href = '/';
+      // and sign out everywhere: end the hub sign-in too (the other portals notice and sign out), then back here
+      let next = '/';
+      if (genericOauth) {
+        try {
+          const r = await fetch('/auth/oauth/GENERIC');
+          const link = r.ok ? new URL(await r.text()) : null;
+          const clientId = link?.searchParams.get('client_id');
+          if (link && clientId)
+            next = `${link.origin}/session/end?${new URLSearchParams({ client_id: clientId, post_logout_redirect_uri: `${window.location.origin}/` })}`;
+        } catch {
+          /* hub unknown: sign out here only */
+        }
+      }
+      window.location.href = next;
     }
-  }, []);
+  }, [genericOauth]);
   return (
     <>
       <div className="cursor-pointer" onClick={logout}>
