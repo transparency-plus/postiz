@@ -80,7 +80,7 @@ export function Login() {
           </div>
           <div className="flex flex-col">
             {isGeneral && genericOauth ? (
-              <OauthProvider />
+              <OauthProvider auto />
             ) : !isGeneral ? (
               <GithubProvider />
             ) : (

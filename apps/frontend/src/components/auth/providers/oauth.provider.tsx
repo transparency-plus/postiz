@@ -1,28 +1,65 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import SafeImage from '@gitroom/react/helpers/safe.image';
 import { useFetch } from '@gitroom/helpers/utils/custom.fetch';
 import { useVariables } from '@gitroom/react/helpers/variable.context';
 import { useT } from '@gitroom/react/translation/get.transation.service.client';
-export const OauthProvider = () => {
+// Transparency Plus: signed in at another portal already? Then the sign-in page goes straight on, no click.
+// The login hub (where the sign-in link points) says whether this browser is signed in there and has this Social.
+// Once every 10 minutes per tab at most, and never right after signing out (see logout.component.tsx).
+export const TP_AUTO_SIGNIN = 'tp-auto-signin';
+const autoSignInAllowed = () => {
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    // sent here from inside Social (signed out, or the session ran out): wait for a click
+    if (ref && ref.origin === window.location.origin && !ref.pathname.startsWith('/auth')) return false;
+    if (/[?&](error|msg)=/.test(window.location.search)) return false;
+    const last = Number(sessionStorage.getItem(TP_AUTO_SIGNIN) || 0);
+    if (Date.now() - last < 10 * 60 * 1000) return false;
+    sessionStorage.setItem(TP_AUTO_SIGNIN, String(Date.now()));
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+export const OauthProvider = ({ auto = false }: { auto?: boolean }) => {
   const fetch = useFetch();
   const { oauthLogoUrl, oauthDisplayName } = useVariables();
   const t = useT();
+  const loginLink = useCallback(async () => {
+    const response = await fetch('/auth/oauth/GENERIC');
+    if (!response.ok) {
+      throw new Error(
+        `Login link request failed with status ${response.status}`
+      );
+    }
+    return response.text();
+  }, []);
   const gotoLogin = useCallback(async () => {
     try {
-      const response = await fetch('/auth/oauth/GENERIC');
-      if (!response.ok) {
-        throw new Error(
-          `Login link request failed with status ${response.status}`
-        );
-      }
-      const link = await response.text();
-      window.location.href = link;
+      window.location.href = await loginLink();
     } catch (error) {
       console.error('Failed to get generic oauth login link:', error);
     }
   }, []);
+  useEffect(() => {
+    if (!auto || !autoSignInAllowed()) return;
+    (async () => {
+      try {
+        const link = await loginLink();
+        const hub = new URL(link).origin;
+        const res = await window.fetch(`${hub}/portals.json`, { credentials: 'include' });
+        const j = res.ok ? await res.json() : null;
+        const here = window.location.origin;
+        const mine = !!j?.signedIn && (j.portals || []).some((p: { id: string; url: string }) => p.id === 'social' && p.url.replace(/\/$/, '') === here);
+        if (mine) window.location.href = link;
+      } catch {
+        /* no hub answer: the button is still there */
+      }
+    })();
+  }, [auto]);
   return (
     <div
       onClick={gotoLogin}

@@ -19,7 +19,7 @@ export const LoginWithOidc = () => {
           {t('sign_up', 'Sign Up')}
         </h1>
       </div>
-      <OauthProvider />
+      <OauthProvider auto />
       <div className="h-[20px] mb-[24px] mt-[24px] relative">
         <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
         <div

@@ -28,6 +28,12 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
           method: 'POST',
         });
       }
+      // Transparency Plus: don't sign straight back in through the login hub (oauth.provider.tsx)
+      try {
+        sessionStorage.setItem('tp-auto-signin', String(Date.now()));
+      } catch {
+        /* private mode */
+      }
       window.location.href = '/';
     }
   }, []);
