@@ -6,12 +6,48 @@ import EventEmitter from 'events';
 
 export const modeEmitter = new EventEmitter();
 
+// Transparency Plus: one light/dark choice for every portal (Social, Newsletters, Studio, Sites, the login hub),
+// kept in the cookie tp-theme on the parent domain (.transparency.plus). Dark to start with, as before.
+const readShared = (): 'dark' | 'light' | undefined => {
+  const m = document.cookie.match(/(?:^|;\s*)tp-theme=(dark|light)\b/);
+  return m ? (m[1] as 'dark' | 'light') : undefined;
+};
+const saveShared = (mode: string) => {
+  const h = window.location.hostname;
+  const parts = h.split('.');
+  const domain =
+    h === 'localhost' || /^[\d.]+$/.test(h) || h.includes(':')
+      ? ''
+      : `; Domain=.${(parts.length > 2 ? parts.slice(1) : parts).join('.')}`;
+  document.cookie = `tp-theme=${mode}; Path=/; Max-Age=31536000; SameSite=Lax${domain}${
+    window.location.protocol === 'https:' ? '; Secure' : ''
+  }`;
+};
+
 const ModeComponent = () => {
   const [mode, setMode] = useCookie('mode', 'dark');
 
   const changeMode = useCallback(() => {
-    modeEmitter.emit('mode', mode === 'dark' ? 'light' : 'dark');
-    setMode(mode === 'dark' ? 'light' : 'dark');
+    const next = mode === 'dark' ? 'light' : 'dark';
+    modeEmitter.emit('mode', next);
+    setMode(next);
+    saveShared(next);
+  }, [mode]);
+
+  // follow the choice made in another portal: when the page opens and when its tab is looked at again
+  useEffect(() => {
+    const follow = () => {
+      const shared = readShared();
+      if (!shared) return saveShared(mode);
+      if (shared !== mode) {
+        modeEmitter.emit('mode', shared);
+        setMode(shared);
+      }
+    };
+    follow();
+    const onVisible = () => document.visibilityState === 'visible' && follow();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, [mode]);
 
   useEffect(() => {
