@@ -21,20 +21,8 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
         t('yes_logout', 'Yes logout')
       )
     ) {
-      if (!isSecured) {
-        setCookie('auth', '', -10);
-      } else {
-        await fetch('/user/logout', {
-          method: 'POST',
-        });
-      }
-      // Transparency Plus: don't sign straight back in through the login hub (oauth.provider.tsx)
-      try {
-        sessionStorage.setItem('tp-auto-signin', String(Date.now()));
-      } catch {
-        /* private mode */
-      }
-      // and sign out everywhere: end the hub sign-in too (the other portals notice and sign out), then back here
+      // Transparency Plus: sign out everywhere. Ask for the login hub's address BEFORE signing out here: the
+      // sign-out reply makes the page jump to '/' (layout.context.tsx), which would cut this short.
       let next = '/';
       if (genericOauth) {
         try {
@@ -47,6 +35,20 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
           /* hub unknown: sign out here only */
         }
       }
+      // and don't sign straight back in through the login hub (oauth.provider.tsx)
+      try {
+        sessionStorage.setItem('tp-auto-signin', String(Date.now()));
+      } catch {
+        /* private mode */
+      }
+      if (!isSecured) {
+        setCookie('auth', '', -10);
+      } else {
+        await fetch('/user/logout', {
+          method: 'POST',
+        });
+      }
+      // the hub ends its sign-in (the other portals notice and sign out) and sends the browser back here
       window.location.href = next;
     }
   }, [genericOauth]);
