@@ -35,12 +35,6 @@ export const LogoutComponent: FC<{ isIcon?: boolean }> = ({ isIcon }) => {
           /* hub unknown: sign out here only */
         }
       }
-      // and don't sign straight back in through the login hub (oauth.provider.tsx)
-      try {
-        sessionStorage.setItem('tp-auto-signin', String(Date.now()));
-      } catch {
-        /* private mode */
-      }
       if (!isSecured) {
         setCookie('auth', '', -10);
       } else {

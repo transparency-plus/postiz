@@ -15,10 +15,9 @@ const autoSignInAllowed = () => {
     // sent here from inside Social (signed out, or the session ran out): wait for a click
     if (ref && ref.origin === window.location.origin && !ref.pathname.startsWith('/auth')) return false;
     if (/[?&](error|msg)=/.test(window.location.search)) return false;
+    // a try in the last 10 minutes didn't end signed in (the app clears this once signed in): wait for a click
     const last = Number(sessionStorage.getItem(TP_AUTO_SIGNIN) || 0);
-    if (Date.now() - last < 10 * 60 * 1000) return false;
-    sessionStorage.setItem(TP_AUTO_SIGNIN, String(Date.now()));
-    return true;
+    return Date.now() - last >= 10 * 60 * 1000;
   } catch {
     return false;
   }
@@ -54,7 +53,13 @@ export const OauthProvider = ({ auto = false }: { auto?: boolean }) => {
         const j = res.ok ? await res.json() : null;
         const here = window.location.origin;
         const mine = !!j?.signedIn && (j.portals || []).some((p: { id: string; url: string }) => p.id === 'social' && p.url.replace(/\/$/, '') === here);
-        if (mine) window.location.href = link;
+        if (!mine) return; // not signed in at the hub: nothing tried, so no waiting next time
+        try {
+          sessionStorage.setItem(TP_AUTO_SIGNIN, String(Date.now()));
+        } catch {
+          /* private mode */
+        }
+        window.location.href = link;
       } catch {
         /* no hub answer: the button is still there */
       }

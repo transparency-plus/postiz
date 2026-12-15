@@ -71,6 +71,16 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     refreshWhenHidden: false,
   });
 
+  // Transparency Plus: signed in, so the sign-in page may sign in by itself again next time
+  // (oauth.provider.tsx holds back for 10 minutes after a try, in case that try failed)
+  useEffect(() => {
+    try {
+      sessionStorage.removeItem('tp-auto-signin');
+    } catch {
+      /* private mode */
+    }
+  }, []);
+
   useEffect(() => {
     setSentryUser(
       user ? { id: user.id, email: user.email, orgId: user.orgId } : null
@@ -178,9 +188,6 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <StreakComponent />
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           <OrganizationSelector />
-                          <div className="hover:text-newTextColor">
-                            <ModeComponent />
-                          </div>
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           <LanguageComponent />
                           <div className="contents mobile:hidden">
@@ -191,6 +198,19 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             <AttachToFeedbackIcon />
                           </div>
                           <NotificationComponent />
+                          {/* Transparency Plus: the end of the top bar is the same in every portal: light/dark, then
+                              the avatar menu (switcher.js from the login hub: email, Settings, Your account, Sign out) */}
+                          <div className="hover:text-newTextColor flex items-center">
+                            <ModeComponent />
+                          </div>
+                          <div
+                            className="flex items-center"
+                            data-tp-account="social"
+                            data-tp-email={user.email}
+                            data-tp-account-items={JSON.stringify([
+                              { label: 'Settings', href: '/settings' },
+                            ])}
+                          />
                         </div>
                       </div>
                       <div className="flex flex-1 min-w-0 gap-[1px] mobile:flex-col">
