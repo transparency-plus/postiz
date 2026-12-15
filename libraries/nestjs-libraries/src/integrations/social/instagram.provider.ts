@@ -423,6 +423,22 @@ export class InstagramProvider
       };
     }
 
+    // 2207085 also comes back from media_publish on a FINISHED reel as
+    // "Fatal" / "Generic Internal Error" (undocumented, seen since Dec 2026):
+    // the video was processed fine, Instagram refused to publish it. Posting
+    // the same file from the Instagram app works, so don't blame the file.
+    if (
+      body.indexOf('2207085') > -1 &&
+      (body.indexOf('Generic Internal Error') > -1 ||
+        body.indexOf('"Fatal"') > -1)
+    ) {
+      return {
+        type: 'bad-body' as const,
+        value:
+          'Instagram processed the video but refused to publish it (Instagram internal error 2207085). This is on Instagram\'s side, not the video: try again later or post it from the Instagram app',
+      };
+    }
+
     if (body.indexOf('2207085') > -1) {
       return {
         type: 'bad-body' as const,
