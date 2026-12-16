@@ -1,8 +1,19 @@
 'use client';
 
-import React, { ReactNode, useCallback, useEffect, useState } from 'react';
+import React, {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Logo } from '@gitroom/frontend/components/new-layout/logo';
-import { Wordmark } from '@gitroom/frontend/components/ui/logo-text.component';
+import {
+  BrandmarkIcon,
+  Wordmark,
+} from '@gitroom/frontend/components/ui/logo-text.component';
+import { outfit } from '@gitroom/frontend/fonts/outfit/outfit.font';
 import { jakartaSans } from '@gitroom/frontend/fonts/plus-jakarta-sans/plus.jakarta.sans.font';
 const ModeComponent = dynamic(
   () => import('@gitroom/frontend/components/layout/mode.component'),
@@ -37,7 +48,11 @@ import { TopMenu } from '@gitroom/frontend/components/layout/top.menu';
 import { LanguageComponent } from '@gitroom/frontend/components/layout/language.component';
 import { ChromeExtensionComponent } from '@gitroom/frontend/components/layout/chrome.extension.component';
 import NotificationComponent from '@gitroom/frontend/components/notifications/notification.component';
-import { OrganizationSelector } from '@gitroom/frontend/components/layout/organization.selector';
+import {
+  OrganizationSelector,
+  useOrganizations,
+} from '@gitroom/frontend/components/layout/organization.selector';
+import { useVisibleMenuItems } from '@gitroom/frontend/components/layout/top.menu';
 import { StreakComponent } from '@gitroom/frontend/components/layout/streak.component';
 import { PreConditionComponent } from '@gitroom/frontend/components/layout/pre-condition.component';
 import { AttachToFeedbackIcon } from '@gitroom/frontend/components/new-layout/sentry.feedback.component';
@@ -80,6 +95,48 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
       /* private mode */
     }
   }, []);
+
+  // Transparency Plus, phones: the top bar keeps only the logo, notifications and the avatar. The avatar menu
+  // (switcher.js from the login hub) holds the pages, the workspaces and light/dark instead.
+  const { firstMenu, secondMenu } = useVisibleMenuItems(user);
+  const { data: organizations } = useOrganizations();
+  const phoneItems = useMemo(
+    () =>
+      JSON.stringify([
+        ...[...firstMenu, ...secondMenu]
+          .filter((item) => !!item.path)
+          .map((item) => ({ label: item.name, href: item.path })),
+        ...(organizations && organizations.length > 1
+          ? [
+              { heading: 'Workspace' },
+              ...organizations.map((org) => ({
+                label: org.name,
+                action: `org:${org.id}`,
+                current: org.id === user?.orgId,
+              })),
+            ]
+          : []),
+      ]),
+    [firstMenu, secondMenu, organizations, user?.orgId]
+  );
+  const accountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = accountRef.current;
+    if (!el) return;
+    const onAction = async (e: Event) => {
+      const action = String((e as CustomEvent).detail || '');
+      if (!action.startsWith('org:')) return;
+      const id = action.slice(4);
+      if (id === user?.orgId) return;
+      await fetch('/user/change-org', {
+        method: 'POST',
+        body: JSON.stringify({ id }),
+      });
+      window.location.reload();
+    };
+    el.addEventListener('tp-account-action', onAction);
+    return () => el.removeEventListener('tp-account-action', onAction);
+  }, [user?.orgId, !!user]);
 
   useEffect(() => {
     setSentryUser(
@@ -154,42 +211,42 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                     <div className="flex-1 min-w-0 bg-newBgLineColor rounded-[12px] overflow-hidden flex flex-col gap-[1px] blurMe">
                       {/* relative: the notifications popup spans this bar on phones */}
                       <div className="relative flex bg-newBgColorInner h-[80px] mobile:h-[64px] px-[20px] mobile:px-[12px] gap-[12px] items-center">
-                        <button
-                          className="hidden mobile:flex items-center justify-center w-[36px] h-[36px] -ms-[6px] rounded-[8px] text-textItemBlur hover:text-newTextColor hover:bg-boxFocused"
-                          onClick={() => setMenuOpen(true)}
-                          aria-label="Open menu"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="22"
-                            height="22"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                          >
-                            <path
-                              d="M3 6H21M3 12H21M3 18H21"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="round"
-                            />
-                          </svg>
-                        </button>
                         <div className="text-[24px] mobile:text-[20px] font-[600] flex flex-1 min-w-0 items-center gap-[16px]">
                           {/* which app this is (our Listmonk shows "newsletters" the same way) */}
-                          <div className="flex items-center gap-[16px] shrink-0 mobile:hidden">
+                          {/* phones: the t+ square and "social", as in every portal */}
+                          <div className="flex items-center gap-[16px] shrink-0">
                             <div data-tp-switcher="social" className="flex items-center">
-                              <Wordmark size={20} />
+                              <span className="mobile:hidden">
+                                <Wordmark size={20} />
+                              </span>
+                              <span
+                                className={clsx(
+                                  outfit.className,
+                                  'hidden mobile:flex items-center gap-[10px] text-[22px] leading-none font-[600]'
+                                )}
+                              >
+                                <BrandmarkIcon size={32} />
+                                social
+                              </span>
                             </div>
-                            <div className="w-[1px] h-[20px] bg-blockSeparator" />
+                            <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
                           </div>
-                          <Title />
+                          <div className="contents mobile:hidden">
+                            <Title />
+                          </div>
                         </div>
                         <div className="flex gap-[20px] mobile:gap-[14px] mobile:items-center text-textItemBlur">
-                          <StreakComponent />
+                          <div className="contents mobile:hidden">
+                            <StreakComponent />
+                          </div>
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
-                          <OrganizationSelector />
+                          <div className="contents mobile:hidden">
+                            <OrganizationSelector />
+                          </div>
                           <div className="w-[1px] h-[20px] bg-blockSeparator mobile:hidden" />
-                          <LanguageComponent />
+                          <div className="contents mobile:hidden">
+                            <LanguageComponent />
+                          </div>
                           <div className="contents mobile:hidden">
                             <ChromeExtensionComponent />
                           </div>
@@ -200,16 +257,19 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                           <NotificationComponent />
                           {/* Transparency Plus: the end of the top bar is the same in every portal: light/dark, then
                               the avatar menu (switcher.js from the login hub: email, Settings, Your account, Sign out) */}
-                          <div className="hover:text-newTextColor flex items-center">
+                          <div className="hover:text-newTextColor flex items-center mobile:hidden">
                             <ModeComponent />
                           </div>
                           <div
+                            ref={accountRef}
                             className="flex items-center"
                             data-tp-account="social"
                             data-tp-email={user.email}
                             data-tp-account-items={JSON.stringify([
                               { label: 'Settings', href: '/settings' },
                             ])}
+                            data-tp-account-phone-items={phoneItems}
+                            data-tp-phone-max="1025"
                           />
                         </div>
                       </div>

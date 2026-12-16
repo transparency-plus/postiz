@@ -1,37 +1,37 @@
-import { getT } from '@gitroom/react/translation/get.translation.service.backend';
-
 export const dynamic = 'force-dynamic';
 import { ReactNode } from 'react';
 import loadDynamic from 'next/dynamic';
 import { AttributionComponent } from '@gitroom/frontend/components/auth/attribution.component';
-import {
-  BrandmarkIcon,
-  LogoTextComponent,
-} from '@gitroom/frontend/components/ui/logo-text.component';
 import { MantineWrapper } from '@gitroom/react/helpers/mantine.wrapper';
 import { Toaster } from '@gitroom/react/toaster/toaster';
+import { cookies } from 'next/headers';
+import { AuthTheme } from '@gitroom/frontend/components/auth/auth.theme.component';
 const ReturnUrlComponent = loadDynamic(() => import('./return.url.component'));
 export default async function AuthLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const t = await getT();
+  // the light/dark choice shared by every Transparency Plus portal (tp-theme), else Social's own, dark to start with
+  const cookieStore = await cookies();
+  const mode =
+    (cookieStore.get('tp-theme')?.value || cookieStore.get('mode')?.value) ===
+    'light'
+      ? 'light'
+      : 'dark';
 
   return (
     <MantineWrapper>
       <Toaster />
-      <div className="bg-[#0E0E0E] flex flex-1 p-[12px] gap-[12px] min-h-screen w-screen text-white">
-        {/*<style>{`html, body {overflow-x: hidden;}`}</style>*/}
+      <AuthTheme initial={mode}>
         <ReturnUrlComponent />
         <AttributionComponent />
-        <div className="flex flex-col py-[40px] px-[20px] flex-1 lg:w-[600px] lg:flex-none rounded-[12px] text-white p-[12px] bg-[#1A1919]">
-          <div className="w-full max-w-[440px] mx-auto justify-center gap-[20px] h-full flex flex-col text-white">
-            <LogoTextComponent />
-            <div className="flex">{children}</div>
+        <main className="flex-1 w-full px-[16px] pt-[4vh] pb-[32px] flex flex-col items-center">
+          <div className="w-full max-w-[460px] bg-newBgColorInner border border-newTableBorder rounded-[22px] p-[28px] mobile:p-[20px] flex">
+            {children}
           </div>
           {/* AGPL: modified versions must offer their source code (the Open Source page links to it) */}
-          <div className="w-full max-w-[440px] mx-auto pt-[24px] flex flex-wrap gap-x-[16px] gap-y-[4px] text-[13px] text-textItemBlur">
+          <div className="w-full max-w-[460px] pt-[20px] flex flex-wrap justify-center gap-x-[16px] gap-y-[4px] text-[13px] text-textItemBlur">
             <a
               href="https://transparency.plus/privacy"
               target="_blank"
@@ -57,21 +57,8 @@ export default async function AuthLayout({
               Open Source
             </a>
           </div>
-        </div>
-        <div className="text-[36px] flex-1 pt-[88px] hidden lg:flex flex-col items-center gap-[24px]">
-          <BrandmarkIcon size={96} />
-          <div className="text-center">
-            Plan, schedule and publish
-            <br />
-            your social media in one place
-          </div>
-          <div className="text-[16px] text-textItemBlur text-center">
-            <span className="text-[#e0541f] font-[600]">Transparency Plus</span>{' '}
-            &middot; Marketing, websites, apps and AI agents for small
-            businesses
-          </div>
-        </div>
-      </div>
+        </main>
+      </AuthTheme>
     </MantineWrapper>
   );
 }

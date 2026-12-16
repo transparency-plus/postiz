@@ -68,7 +68,7 @@ export const OauthProvider = ({ auto = false }: { auto?: boolean }) => {
   return (
     <div
       onClick={gotoLogin}
-      className={`cursor-pointer w-full shrink-0 bg-white h-[52px] rounded-[10px] flex justify-center items-center text-[#0E0E0E] gap-[10px] font-[500]`}
+      className={`cursor-pointer w-full shrink-0 bg-white h-[52px] rounded-full border-[1.5px] border-newTableBorder hover:bg-[#fbf3ef] flex justify-center items-center text-[#0E0E0E] gap-[10px] font-[600] text-[16px] whitespace-nowrap px-[14px]`}
     >
       <SafeImage
         src={oauthLogoUrl || '/icons/generic-oauth.svg'}

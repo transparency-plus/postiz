@@ -55,7 +55,8 @@ const ModeComponent = () => {
     document.body.classList.add(mode);
   }, [mode]);
   return (
-    <div onClick={changeMode} className="select-none cursor-pointer">
+    // data-tp-theme: on phones this button is hidden and the avatar menu's light/dark row clicks it (switcher.js)
+    <div onClick={changeMode} className="select-none cursor-pointer" data-tp-theme="">
       {mode === 'dark' ? (
         <svg
           xmlns="http://www.w3.org/2000/svg"

@@ -66,20 +66,19 @@ export function Login() {
       setLoading(false);
     }
   };
+  // Transparency Plus: with the shared sign-in on, its button comes first and the password form stays folded away
+  // for emergencies (like Newsletters). It opens by itself after a failed password sign-in.
+  const sso = isGeneral && !!genericOauth;
+  const [showPassword, setShowPassword] = useState(!sso);
   return (
     <FormProvider {...form}>
       <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex flex-col flex-1">
-          <div>
-            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
-              {t('sign_in', 'Sign In')}
-            </h1>
-          </div>
-          <div className="text-[14px] mt-[32px] mb-[12px]">
-            {t('continue_with', 'Continue With')}
-          </div>
+          <h1 className="text-[34px] mobile:text-[30px] font-[700] -tracking-[0.02em] leading-[1.12] text-start mb-[20px]">
+            {t('sign_in_1', 'Sign in')}
+          </h1>
           <div className="flex flex-col">
-            {isGeneral && genericOauth ? (
+            {sso ? (
               <OauthProvider auto />
             ) : !isGeneral ? (
               <GithubProvider />
@@ -91,74 +90,79 @@ export function Login() {
                 {billingEnabled && <WalletProvider />}
               </div>
             )}
-            <div className="h-[20px] mb-[24px] mt-[24px] relative">
-              <div className="absolute w-full h-[1px] bg-fifth top-[50%] -translate-y-[50%]" />
-              <div
-                className={`absolute z-[1] justify-center items-center w-full start-0 -top-[4px] flex`}
+            {!showPassword && (
+              <button
+                type="button"
+                onClick={() => setShowPassword(true)}
+                className="mt-[14px] text-[13px] text-textItemBlur underline hover:text-newTextColor self-center"
               >
-                <div className="px-[16px]">{t('or', 'or')}</div>
-              </div>
-            </div>
-            <div className="flex flex-col gap-[12px]">
-              <div className="text-textColor">
-                <Input
-                  label="Email"
-                  translationKey="label_email"
-                  {...form.register('email')}
-                  type="email"
-                  placeholder={t('email_address', 'Email Address')}
-                />
-                <Input
-                  label="Password"
-                  translationKey="label_password"
-                  {...form.register('password')}
-                  autoComplete="off"
-                  type="password"
-                  placeholder={t('label_password', 'Password')}
-                />
-              </div>
-              {notActivated && (
-                <div className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4">
-                  <p className="text-amber-400 text-sm mb-2">
-                    {t(
-                      'account_not_activated',
-                      'Your account is not activated yet. Please check your email for the activation link.'
-                    )}
+                {t('use_a_password_instead', 'Use a password instead')}
+              </button>
+            )}
+            {showPassword && (
+              <div className="flex flex-col gap-[12px] mt-[24px]">
+                <div className="text-textColor">
+                  <Input
+                    label="Email"
+                    translationKey="label_email"
+                    {...form.register('email')}
+                    type="email"
+                    placeholder={t('email_address', 'Email address')}
+                  />
+                  <Input
+                    label="Password"
+                    translationKey="label_password"
+                    {...form.register('password')}
+                    autoComplete="off"
+                    type="password"
+                    placeholder={t('label_password', 'Password')}
+                  />
+                </div>
+                {notActivated && (
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-[10px] p-4 mb-4">
+                    <p className="text-amber-400 text-sm mb-2">
+                      {t(
+                        'account_not_activated',
+                        'Your account is not activated yet. Please check your email for the activation link.'
+                      )}
+                    </p>
+                    <Link
+                      href="/auth/activate"
+                      className="text-amber-400 underline hover:font-bold text-sm"
+                    >
+                      {t('resend_activation_email', 'Resend Activation Email')}
+                    </Link>
+                  </div>
+                )}
+                <div className="text-center mt-[8px]">
+                  <div className="w-full flex">
+                    <Button
+                      type="submit"
+                      className="flex-1 rounded-full !h-[50px]"
+                      loading={loading}
+                    >
+                      {sso
+                        ? t('sign_in_with_password', 'Sign in with password')
+                        : t('sign_in_1', 'Sign in')}
+                    </Button>
+                  </div>
+                  <p className="mt-4 text-sm">
+                    <Link
+                      href="/auth/forgot"
+                      className="underline hover:font-bold cursor-pointer"
+                    >
+                      {t('forgot_password', 'Forgot password')}
+                    </Link>
                   </p>
-                  <Link
-                    href="/auth/activate"
-                    className="text-amber-400 underline hover:font-bold text-sm"
-                  >
-                    {t('resend_activation_email', 'Resend Activation Email')}
-                  </Link>
+                  <p className="mt-2 text-sm text-textItemBlur">
+                    {t('no_account_yet', 'No account yet?')}&nbsp;
+                    <Link href="/auth" className="underline cursor-pointer">
+                      {t('create_an_account', 'Create an account')}
+                    </Link>
+                  </p>
                 </div>
-              )}
-              <div className="text-center mt-6">
-                <div className="w-full flex">
-                  <Button
-                    type="submit"
-                    className="flex-1 rounded-[10px] !h-[52px]"
-                    loading={loading}
-                  >
-                    {t('sign_in_1', 'Sign in')}
-                  </Button>
-                </div>
-                <p className="mt-4 text-sm">
-                  {t('don_t_have_an_account', "Don't Have An Account?")}&nbsp;
-                  <Link href="/auth" className="underline cursor-pointer">
-                    {t('sign_up', 'Sign Up')}
-                  </Link>
-                </p>
-                <p className="mt-4 text-sm">
-                  <Link
-                    href="/auth/forgot"
-                    className="underline hover:font-bold cursor-pointer"
-                  >
-                    {t('forgot_password', 'Forgot password')}
-                  </Link>
-                </p>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </form>

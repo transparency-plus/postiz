@@ -84,7 +84,7 @@ export function Register() {
   if (failed) {
     return (
       <div className="flex flex-col gap-[16px]">
-        <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start">
+        <h1 className="text-[34px] mobile:text-[30px] font-[700] -tracking-[0.02em] leading-[1.12] text-start">
           {t('sign_in_failed', 'We couldn’t sign you in')}
         </h1>
         <div className="text-[14px]">
@@ -196,7 +196,7 @@ export function RegisterAfter({
       <form className="flex-1 flex" onSubmit={form.handleSubmit(onSubmit)}>
         <div className="flex flex-col flex-1">
           <div>
-            <h1 className="text-[40px] font-[500] -tracking-[0.8px] text-start cursor-pointer">
+            <h1 className="text-[34px] mobile:text-[30px] font-[700] -tracking-[0.02em] leading-[1.12] text-start">
               {t('sign_up', 'Sign Up')}
             </h1>
           </div>
