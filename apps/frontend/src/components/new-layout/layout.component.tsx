@@ -96,17 +96,23 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
     }
   }, []);
 
-  // Transparency Plus, phones: the top bar keeps only the logo, notifications and the avatar. The avatar menu
-  // (switcher.js from the login hub) holds the pages, the workspaces and light/dark instead.
+  // Transparency Plus, phones: the top bar keeps only the logo, notifications, a ☰ with the pages and the avatar
+  // (both menus come from switcher.js from the login hub). The avatar menu holds the workspaces and light/dark.
   const { firstMenu, secondMenu } = useVisibleMenuItems(user);
   const { data: organizations } = useOrganizations();
-  const phoneItems = useMemo(
+  const phonePages = useMemo(
     () =>
-      JSON.stringify([
-        ...[...firstMenu, ...secondMenu]
+      JSON.stringify(
+        [...firstMenu, ...secondMenu]
           .filter((item) => !!item.path)
-          .map((item) => ({ label: item.name, href: item.path })),
-        ...(organizations && organizations.length > 1
+          .map((item) => ({ label: item.name, href: item.path }))
+      ),
+    [firstMenu, secondMenu]
+  );
+  const phoneWorkspaces = useMemo(
+    () =>
+      JSON.stringify(
+        organizations && organizations.length > 1
           ? [
               { heading: 'Workspace' },
               ...organizations.map((org) => ({
@@ -115,9 +121,9 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                 current: org.id === user?.orgId,
               })),
             ]
-          : []),
-      ]),
-    [firstMenu, secondMenu, organizations, user?.orgId]
+          : []
+      ),
+    [organizations, user?.orgId]
   );
   const accountRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -168,7 +174,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
             <ContinueProvider />
             <div
               className={clsx(
-                'flex flex-col min-h-screen min-w-screen text-newTextColor p-[12px] mobile:p-[8px] mobile:pb-[80px]',
+                'flex flex-col min-h-screen min-w-screen text-newTextColor p-[12px] mobile:p-[8px]',
                 jakartaSans.className
               )}
             >
@@ -255,6 +261,11 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             <AttachToFeedbackIcon />
                           </div>
                           <NotificationComponent />
+                          <div
+                            className="hidden mobile:flex items-center"
+                            data-tp-pages="social"
+                            data-tp-pages-items={phonePages}
+                          />
                           {/* Transparency Plus: the end of the top bar is the same in every portal: light/dark, then
                               the avatar menu (switcher.js from the login hub: email, Settings, Your account, Sign out) */}
                           <div className="hover:text-newTextColor flex items-center mobile:hidden">
@@ -268,7 +279,7 @@ export const LayoutComponent = ({ children }: { children: ReactNode }) => {
                             data-tp-account-items={JSON.stringify([
                               { label: 'Settings', href: '/settings' },
                             ])}
-                            data-tp-account-phone-items={phoneItems}
+                            data-tp-account-phone-items={phoneWorkspaces}
                             data-tp-phone-max="1025"
                           />
                         </div>
