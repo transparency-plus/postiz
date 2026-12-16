@@ -45,7 +45,8 @@ export const useMenuItem = () => {
       path: '/launches',
     },
     {
-      name: 'Agent',
+      // Transparency Plus: "Use with AI" replaces the built-in Agent (/agents redirects there)
+      name: 'Use with AI',
       icon: (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -60,7 +61,7 @@ export const useMenuItem = () => {
           />
         </svg>
       ),
-      path: '/agents',
+      path: '/ai',
     },
     {
       name: t('analytics', 'Analytics'),
