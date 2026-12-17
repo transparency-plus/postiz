@@ -16,7 +16,7 @@ const ModeComponent = dynamic(
 );
 
 // Transparency Plus: the sign-in pages look like every portal's sign-in. A top bar (the logo with "social", then
-// light/dark) and the page in one card. The colours follow the light/dark choice shared by every portal: the
+// light/dark) and the page in one card. The colors follow the light/dark choice shared by every portal: the
 // server picks it from the cookie (no flash), the switch in the top bar changes it here and everywhere.
 export const AuthTheme: FC<{ initial: 'dark' | 'light'; children: ReactNode }> = ({
   initial,

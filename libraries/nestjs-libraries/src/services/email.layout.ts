@@ -47,7 +47,7 @@ export const emailButton = (url: string, label: string) => `
   <a href="${url}" style="color:${BRAND.orange};word-break:break-all">${escapeHtml(url)}</a>
 </p>`;
 
-// Give plain links in older message bodies the brand colour.
+// Give plain links in older message bodies the brand color.
 const styleLinks = (html: string) =>
   html.replace(
     /<a (?![^>]*style=)/g,
