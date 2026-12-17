@@ -690,6 +690,28 @@ export class OrganizationRepository {
     });
   }
 
+  // Transparency Plus login hub: every workspace, and a new empty one (its
+  // people come from the hub's People page through single sign-on)
+  listHubWorkspaces() {
+    return this._organization.model.organization.findMany({
+      where: { deletedAt: null },
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  createHubWorkspace(name: string) {
+    return this._organization.model.organization.create({
+      data: {
+        name,
+        apiKey: AuthService.fixedEncryption(makeSecureId(20)),
+        allowTrial: true,
+        isTrailing: true,
+      },
+      select: { id: true, name: true },
+    });
+  }
+
   // The workspaces a single sign-on server gives this person: its memberships
   // are added, changed or removed to match, memberships made in Postiz itself
   // (owners, team invites) stay as they are.

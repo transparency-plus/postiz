@@ -52,6 +52,14 @@ export class OrganizationService {
     return this._organizationRepository.getOrgById(id);
   }
 
+  listHubWorkspaces() {
+    return this._organizationRepository.listHubWorkspaces();
+  }
+
+  createHubWorkspace(name: string) {
+    return this._organizationRepository.createHubWorkspace(name);
+  }
+
   syncSsoWorkspaces(
     userId: string,
     workspaces: { id: string; role: 'USER' | 'ADMIN' }[]
